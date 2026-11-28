@@ -1,19 +1,18 @@
-var database = require("../database/config");
-var mysql = require("mysql2");
+var database = require("../database/config")
 
 function autenticar(email, senha) {
     var instrucaoSql = `
-        SELECT u.idUsuario, u.nickname, u.fkPersonagem
-        FROM usuario u
-        WHERE u.email = ${mysql.escape(email)} AND u.senha = ${mysql.escape(senha)};
+        SELECT idUsuario, nickname, fkPersonagem FROM usuario WHERE email = '${email}' AND senha = '${senha}';
     `;
     return database.executar(instrucaoSql);
 }
 
+// Coloque os mesmos parâmetros aqui. Vá para a var instrucaoSql
 function cadastrar(nome, email, senha, fkPersonagem) {
+    // Insira exatamente a query do banco aqui, lembrando da nomenclatura exata nos valores
+    // e na ordem de inserção dos dados.
     var instrucaoSql = `
-        INSERT INTO usuario (nickname, email, senha, fkPersonagem)
-        VALUES (${mysql.escape(nome)}, ${mysql.escape(email)}, ${mysql.escape(senha)}, ${mysql.escape(fkPersonagem)});
+        INSERT INTO usuario (nickname, email, senha, fkPersonagem) VALUES ('${nome}', '${email}', '${senha}', '${fkPersonagem}');
     `;
     return database.executar(instrucaoSql);
 }

@@ -6,6 +6,9 @@ let quizSalvando = false;
 
 function corrigirQuiz() {
     let perguntasRespondidas = 0;
+    let acertos = 0;
+    let detalhesResultado = '';
+
     for (let i = 0; i < respostasQuiz.length; i++) {
         if (respostasQuiz[i] != '') {
             perguntasRespondidas++;
@@ -19,48 +22,59 @@ function corrigirQuiz() {
     } else if (quizSalvando == true) {
         divMensagemQuiz.innerHTML = 'Aguarde o registro da tentativa.';
     } else if (perguntasRespondidas < respostasQuiz.length) {
-        divMensagemQuiz.innerHTML = 'Responda às quatro perguntas antes de conferir o resultado.';
+        divResultadoQuiz.innerHTML = '<p class="mensagem">Responda às quatro perguntas antes de conferir o resultado.</p>';
     } else {
-        quizSalvando = true;
-        divMensagemQuiz.innerHTML = 'Registrando tentativa...';
-        fetch('/quiz/registrar', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json', Authorization: sessionStorage.CHAVE_SESSAO},
-            body: JSON.stringify({respostasServer: respostasQuiz})
-        }).then(function (resposta) {
-            if (resposta.ok) {
-                quizSalvando = false;
-                quizEnviado = true;
-                resposta.json().then(function (resultado) {
-                    mostrarResultadoQuiz(Number(resultado.acertos));
-                    divMensagemQuiz.innerHTML = 'Tentativa registrada no banco.';
-                }).catch(function () {
-                    divMensagemQuiz.innerHTML = 'Tentativa registrada. Não foi possível mostrar o resultado.';
-                });
+        for (let i = 0; i < respostasQuiz.length; i++) {
+            if (respostasQuiz[i] == gabaritoQuiz[i]) {
+                acertos++;
+                detalhesResultado += '<p>' + jogosQuiz[i] + ': resposta correta!</p>';
             } else {
-                quizSalvando = false;
-                resposta.text().then(function (mensagem) {
-                    divMensagemQuiz.innerHTML = mensagem;
-                });
+                detalhesResultado += '<p>' + jogosQuiz[i] + ': você marcou ' + respostasQuiz[i] + '. A alternativa correta é ' + gabaritoQuiz[i] + '.</p>';
             }
-        }).catch(function () {
-            quizSalvando = false;
-            divMensagemQuiz.innerHTML = 'Não foi possível acessar a API. A tentativa não foi registrada.';
-        });
+        }
+
+        registrarQuiz(acertos, detalhesResultado);
     }
 }
 
-function mostrarResultadoQuiz(acertos) {
-    let detalhesResultado = '';
-    for (let i = 0; i < respostasQuiz.length; i++) {
-        if (respostasQuiz[i] == gabaritoQuiz[i]) {
-            detalhesResultado += '<p>' + jogosQuiz[i] + ': resposta correta!</p>';
+function registrarQuiz(acertos, detalhesResultado) {
+    quizSalvando = true;
+    divMensagemQuiz.innerHTML = 'Registrando tentativa...';
+
+    fetch('/quiz/registrar', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({usuarioServer: idUsuario, respostasServer: respostasQuiz})
+    }).then(function (resposta) {
+        if (resposta.ok) {
+            quizSalvando = false;
+            quizEnviado = true;
+            resposta.json().then(function (resultado) {
+                if (Number(resultado.acertos) != acertos) {
+                    detalhesResultado = '';
+                    acertos = Number(resultado.acertos);
+                }
+                mostrarResultadoQuiz(acertos, detalhesResultado);
+                divMensagemQuiz.innerHTML = 'Tentativa registrada no banco.';
+            }).catch(function () {
+                divMensagemQuiz.innerHTML = 'Tentativa registrada. Não foi possível mostrar o resultado.';
+            });
         } else {
-            detalhesResultado += '<p>' + jogosQuiz[i] + ': você marcou ' + respostasQuiz[i] + '. A alternativa correta é ' + gabaritoQuiz[i] + '.</p>';
+            quizSalvando = false;
+            resposta.text().then(function (mensagem) {
+                divMensagemQuiz.innerHTML = mensagem;
+            });
         }
-    }
+    }).catch(function () {
+        quizSalvando = false;
+        divMensagemQuiz.innerHTML = 'Não foi possível acessar a API. A tentativa não foi registrada.';
+    });
+}
+
+function mostrarResultadoQuiz(acertos, detalhesResultado) {
     let erros = respostasQuiz.length - acertos;
     let porcentagemAcertos = acertos / respostasQuiz.length * 100;
+    
     divResultadoQuiz.innerHTML = '<div class="painel"><p class="destaque">SEU RESULTADO</p><h2>' + acertos + ' de 4 acertos</h2><p>Você acertou ' + porcentagemAcertos.toFixed(0) + '% do quiz e teve ' + erros + ' erro(s).</p>' + detalhesResultado + '</div>';
 }
 

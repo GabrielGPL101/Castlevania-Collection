@@ -6,10 +6,6 @@ function validarCadastro() {
     let senha = iptSenha.value;
     let posicaoArroba = email.indexOf('@');
     let posicaoPonto = email.indexOf('.', posicaoArroba + 1);
-    let arrobaInvalida = posicaoArroba <= 0 || email.indexOf('@', posicaoArroba + 1) != -1;
-    let pontoInvalido = posicaoPonto <= posicaoArroba + 1 || posicaoPonto >= email.length - 1
-        || email[0] == '.' || email[posicaoArroba - 1] == '.' || email[email.length - 1] == '.' || email.indexOf('..') != -1;
-    let espacoInvalido = email.indexOf(' ') != -1 || email.indexOf('\t') != -1 || email.indexOf('\n') != -1;
     let confirmacao = iptConfirmacao.value;
     let caracteresInvalidos = 0;
     let caracteresPermitidos = [
@@ -33,7 +29,7 @@ function validarCadastro() {
 
         if (caracteresInvalidos > 0) {
             divMensagem.innerHTML = 'Use apenas letras sem acento, números e sublinhado no apelido.';
-        } else if (arrobaInvalida || pontoInvalido || espacoInvalido) {
+        } else if (posicaoArroba <= 0 || email.indexOf('@', posicaoArroba + 1) != -1 || posicaoPonto <= posicaoArroba + 1 || posicaoPonto >= email.length - 1 || email[0] == '.' || email[posicaoArroba - 1] == '.' || email[email.length - 1] == '.' || email.includes(' ') || email.includes('..') || email.includes('\t') || email.includes('\n')) {
             divMensagem.innerHTML = 'Informe um e-mail válido, como nome@exemplo.com.';
         } else if (senha.length < 8) {
             divMensagem.innerHTML = 'A senha deve ter pelo menos 8 caracteres.';
@@ -50,14 +46,10 @@ function validarLogin() {
     let senha = iptSenha.value;
     let posicaoArroba = email.indexOf('@');
     let posicaoPonto = email.indexOf('.', posicaoArroba + 1);
-    let arrobaInvalida = posicaoArroba <= 0 || email.indexOf('@', posicaoArroba + 1) != -1;
-    let pontoInvalido = posicaoPonto <= posicaoArroba + 1 || posicaoPonto >= email.length - 1
-        || email[0] == '.' || email[posicaoArroba - 1] == '.' || email[email.length - 1] == '.' || email.indexOf('..') != -1;
-    let espacoInvalido = email.indexOf(' ') != -1 || email.indexOf('\t') != -1 || email.indexOf('\n') != -1;
 
     if (email == '' || senha.trim() == '') {
         divMensagem.innerHTML = 'Preencha o e-mail e a senha.';
-    } else if (arrobaInvalida || pontoInvalido || espacoInvalido) {
+    } else if (posicaoArroba <= 0 || email.indexOf('@', posicaoArroba + 1) != -1 || posicaoPonto <= posicaoArroba + 1 || posicaoPonto >= email.length - 1 || email[0] == '.' || email[posicaoArroba - 1] == '.' || email[email.length - 1] == '.' || email.includes(' ') || email.includes('..') || email.includes('\t') || email.includes('\n')) {
         divMensagem.innerHTML = 'Informe um e-mail válido, como nome@exemplo.com.';
     } else {
         enviarLogin(email, senha);
@@ -104,7 +96,9 @@ function enviarLogin(email, senha) {
     }).then(function (resposta) {
         if (resposta.ok) {
             resposta.json().then(function (dados) {
-                sessionStorage.CHAVE_SESSAO = dados.chave;
+                sessionStorage.ID_USUARIO = dados.id;
+                sessionStorage.NOME_USUARIO = dados.nome;
+                sessionStorage.PERSONAGEM_USUARIO = dados.fkPersonagem;
                 window.location = 'index.html';
             }).catch(function () {
                 divMensagem.innerHTML = 'Não foi possível iniciar a sessão.';

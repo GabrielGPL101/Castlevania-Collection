@@ -6,7 +6,7 @@
         <link rel="stylesheet" href="css/estilo.css">
         <link rel="stylesheet" href="css/dashboard.css">
         <script>
-            if (!sessionStorage.CHAVE_SESSAO) {
+            if (!sessionStorage.ID_USUARIO) {
                 window.location.replace('/login.html');
             }
         </script>
@@ -42,7 +42,6 @@
         <main class="conteudo paginaDashboard">
             <div class="tituloDashboard">
                 <h1>Painel</h1>
-                <div id="modoPainel"></div>
             </div>
             <div id="divMensagemPainel" class="mensagem" aria-live="polite"></div>
             <div class="indicadoresDashboard">

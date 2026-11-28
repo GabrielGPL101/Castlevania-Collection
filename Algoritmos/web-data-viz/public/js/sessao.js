@@ -2,31 +2,21 @@ let idUsuario = 0;
 let imagensPersonagens = ['alucard.png', 'nathan.png', 'juste.png', 'soma.png'];
 
 function carregarSessao(paginaInicial) {
-    let chave = sessionStorage.CHAVE_SESSAO;
+    let usuario = {
+        id: Number(sessionStorage.ID_USUARIO),
+        nome: sessionStorage.NOME_USUARIO,
+        fkPersonagem: Number(sessionStorage.PERSONAGEM_USUARIO)
+    };
 
-    if (chave) {
-        fetch('/usuarios/sessao', {headers: {Authorization: chave}})
-            .then(function (resposta) {
-                if (resposta.ok) {
-                    resposta.json().then(function (usuario) {
-                        if (usuario.id > 0 && paginaInicial == 'visitante') {
-                            window.location.replace('/index.html');
-                        } else if (usuario.id > 0) {
-                            mostrarMenuConectado(usuario, paginaInicial);
-                        } else {
-                            sessionStorage.removeItem('CHAVE_SESSAO');
-                            mostrarVisitante(paginaInicial);
-                        }
-                    }).catch(function () {
-                        mostrarErroSessao(paginaInicial);
-                    });
-                } else {
-                    mostrarErroSessao(paginaInicial);
-                }
-            }).catch(function () {
-                mostrarErroSessao(paginaInicial);
-            });
+    if (usuario.id > 0 && usuario.nome
+        && usuario.fkPersonagem >= 1 && usuario.fkPersonagem <= imagensPersonagens.length) {
+        if (paginaInicial == 'visitante') {
+            window.location.replace('/index.html');
+        } else {
+            mostrarMenuConectado(usuario, paginaInicial);
+        }
     } else {
+        sessionStorage.clear();
         mostrarVisitante(paginaInicial);
     }
 }
@@ -37,12 +27,6 @@ function mostrarVisitante(paginaInicial) {
         botaoPersonagem.innerHTML = '<a class="botao" href="cadastro.html#personagens">Escolher personagem <span aria-hidden="true">→</span></a>';
     } else if (paginaInicial == false) {
         window.location.replace('/login.html');
-    }
-}
-
-function mostrarErroSessao(paginaInicial) {
-    if (paginaInicial != 'visitante') {
-        nomeUsuario.innerHTML = 'Sessão indisponível';
     }
 }
 
@@ -83,17 +67,8 @@ function mostrarUsuario(usuario) {
 }
 
 function sair() {
-    fetch('/usuarios/sair', {method: 'POST', headers: {Authorization: sessionStorage.CHAVE_SESSAO}})
-        .then(function (resposta) {
-            if (resposta.ok) {
-                sessionStorage.removeItem('CHAVE_SESSAO');
-                window.location.replace('/index.html');
-            } else {
-                alert('Não foi possível sair. Tente novamente.');
-            }
-        }).catch(function () {
-            alert('Não foi possível sair. Confira a conexão e tente novamente.');
-        });
+    sessionStorage.clear();
+    window.location = 'index.html';
 }
 
 window.onpageshow = function (evento) {

@@ -13,7 +13,7 @@ function mostrarBotoesFavoritos() {
 function carregarFavoritos() {
     if (idUsuario > 0) {
         favoritoOcupado = true;
-        fetch('/favoritos/listar', {method: 'GET', headers: {Authorization: sessionStorage.CHAVE_SESSAO}})
+        fetch('/favoritos/listar/' + idUsuario)
             .then(function (resposta) {
                 if (resposta.ok) {
                     resposta.json().then(function (favoritos) {
@@ -66,16 +66,17 @@ function alternarFavorito(indiceJogo) {
         let endereco = '/favoritos/cadastrar';
         let metodo = 'POST';
         if (jogosFavoritos[indiceJogo] == 1) {
-            endereco = '/favoritos/remover/' + idJogo;
+            endereco = '/favoritos/remover/' + idUsuario + '/' + idJogo;
             metodo = 'DELETE';
         }
         fetch(endereco, {
             method: metodo,
-            headers: {'Content-Type': 'application/json', Authorization: sessionStorage.CHAVE_SESSAO},
-            body: JSON.stringify({jogoServer: idJogo})
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({usuarioServer: idUsuario, jogoServer: idJogo})
         }).then(function (resposta) {
             if (resposta.ok) {
-                carregarFavoritos();
+                favoritoOcupado = false;
+                atualizarFavorito(indiceJogo);
             } else {
                 favoritoOcupado = false;
                 mostrarMensagemFavoritos('Não foi possível atualizar o favorito. Tente novamente.');
@@ -87,22 +88,54 @@ function alternarFavorito(indiceJogo) {
     }
 }
 
+function atualizarFavorito(indiceJogo) {
+    if (jogosFavoritos[indiceJogo] == 0) {
+        jogosFavoritos[indiceJogo] = 1;
+    } else {
+        jogosFavoritos[indiceJogo] = 0;
+    }
+
+    let estrela = '☆';
+    if (jogosFavoritos[indiceJogo] == 1) {
+        estrela = '★';
+    }
+
+    if (indiceJogo == 0) {
+        estrelaJogo0.innerHTML = estrela;
+    } else if (indiceJogo == 1) {
+        estrelaJogo1.innerHTML = estrela;
+    } else if (indiceJogo == 2) {
+        estrelaJogo2.innerHTML = estrela;
+    } else {
+        estrelaJogo3.innerHTML = estrela;
+    }
+
+    if (favoritosAberto == true) {
+        abrirFavoritos();
+    }
+}
+
 function abrirFavoritos() {
     if (idUsuario == 0) {
         mostrarMensagemFavoritos('Entre na sua conta para ver seus favoritos. <a href="login.html">Ir para o login</a>');
     } else {
         favoritosAberto = true;
+        let quantidadeFavoritos = 0;
         let listaFavoritos = '';
+
         for (let i = 0; i < jogosFavoritos.length; i++) {
             if (jogosFavoritos[i] == 1) {
+                quantidadeFavoritos++;
                 listaFavoritos += '<p class="itemFavorito">★ ' + nomesJogos[i] + ' <button class="removerFavorito" type="button" onclick="alternarFavorito(' + i + ')">Remover</button></p>';
             }
         }
+
         if (favoritoOcupado == true) {
             listaFavoritos = '<p class="descricaoFormulario">Carregando favoritos...</p>';
-        } else if (listaFavoritos == '') {
+        } else if (quantidadeFavoritos == 0) {
             listaFavoritos = '<p class="descricaoFormulario">Você ainda não favoritou nenhum jogo. Clique na estrela ao lado do nome de um jogo.</p>';
         }
+
         divFavoritos.innerHTML = '<div class="fundoFavoritos"><div class="painel painelFavoritos"><p class="destaque">SUA COLEÇÃO</p><h2>Meus favoritos</h2>' + listaFavoritos + '<button class="botao" type="button" onclick="fecharFavoritos()">Fechar</button></div></div>';
     }
 }

@@ -1,77 +1,55 @@
-# Castlevania Collection com Web Data Viz
+# Castlevania Collection — Web Data Viz
+
+Projeto acadêmico Castlevania Collection, com execução local.
 
 ## Como executar
 
-1. Ligue a VM e mantenha o redirecionamento da porta 3307 do computador para o MySQL da VM.
-2. No Workbench, use a conexão já configurada para `127.0.0.1:3307`, usuário `aluno`.
-3. Se o banco ainda não existir, execute `Banco de dados/CastlevaniaCollection.sql`, na raiz do projeto. Há uma cópia idêntica em `src/database/script-tabelas.sql`. Execute apenas uma delas. O script cria o banco e insere somente os quatro jogos e personagens.
+1. Ligue a VM e mantenha o redirecionamento da porta 3307 para o MySQL.
+2. No MySQL Workbench, execute uma única vez o arquivo `src/database/script-tabelas.sql`.
+3. Esse script cria o banco `castlevaniaCollection`, as tabelas e os quatro jogos e personagens iniciais. Se o banco já existir, não execute novamente o script de criação.
 4. Abra o terminal na pasta `Algoritmos/web-data-viz`.
-5. Execute `npm install`.
-6. Execute `npm start`.
-7. Abra `http://localhost:3333` no navegador.
+5. Execute `npm install` se as dependências ainda não estiverem instaladas.
+6. Execute `npm start` e acesse http://localhost:3333.
 
-Não abra o HTML diretamente por arquivo. As chamadas à API usam o mesmo endereço do servidor.
+A configuração de conexão continua em `src/database/config.js`. Foram mantidos o host local, a porta do MySQL e as configurações de conexão dos arquivos de ambiente. O banco configurado em ambos os arquivos é `castlevaniaCollection`.
 
-## Configuração
+Crie uma conta pela página de cadastro, com um apelido, um e-mail, uma senha e um personagem. Entre usando os dados cadastrados.
 
-A configuração ativa está em `.env.dev`:
+## Estrutura do projeto
 
-- Ambiente: desenvolvimento.
-- Banco: castlevaniaCollection.
-- Host do MySQL: 127.0.0.1.
-- Porta do MySQL: 3307.
-- Usuário do MySQL: aluno.
-- Porta do site/API: 3333.
+- `public/`: páginas, arquivos CSS, imagens e JavaScript do site.
+- `src/routes/`: rotas que encaminham as requisições.
+- `src/controllers/`: recebem e validam os dados e chamam os models.
+- `src/models/`: consultas SQL.
+- `src/database/config.js`: conexão e execução das consultas, com o arquivo original da Web Data Viz.
+- `src/database/script-tabelas.sql`: modelagem e cadastro inicial dos jogos e personagens.
 
-A senha fornecida já foi gravada nos arquivos de ambiente, entre aspas para preservar o caractere especial. Ela não está no JavaScript do navegador. Os arquivos de ambiente estão no `.gitignore`.
+Fluxo: navegador → fetch → route → controller → model → database → MySQL.
 
-A seleção entre `.env.dev` e `.env` continua em `app.js`, pelo valor de `ambiente_processo`, como no exemplo original. O host do banco é o redirecionamento local da VM; isso não exige trocar automaticamente o ambiente para produção.
+## Funcionamento
 
-## Estrutura
+- Cadastro: insere um usuário no banco.
+- Login: consulta as credenciais cadastradas; recebe o ID, o apelido e o personagem.
+- Sessão: esses três valores são guardados apenas no sessionStorage do navegador, seguindo o exemplo da Web Data Viz. Sair limpa o sessionStorage e volta à Home.
+- Favoritos: inclusão, remoção e consulta dos jogos favoritos no banco.
+- Quiz: calcula e registra os acertos de uma tentativa.
+- Dashboard: consulta os dados do banco.
 
-- `public`: Home e arquivos de estilo, scripts e imagens.
-- `private`: páginas de cadastro, login, quiz e painel, servidas conforme o estado da sessão.
-- `src/routes`: recebe as chamadas HTTP.
-- `src/controllers`: valida os valores e devolve a resposta.
-- `src/models`: monta as consultas ao banco.
-- `src/database/config.js`: mantém a mesma configuração e sequência de conexão MySQL da Web Data Viz original; somente o comentário foi removido.
-
-O caminho permanece: navegador → fetch → rota → controller → model → database/config.js → MySQL.
-
-## Funcionalidades conectadas
-
-- Cadastro: grava apelido, e-mail, senha e personagem.
-- Login: consulta as credenciais e abre a Home.
-- Cabeçalho: mostra o apelido e o personagem da conta. O botão Sair, ao lado do avatar, encerra a sessão no servidor.
-- Favoritos: consulta, adiciona e remove escolhas do usuário no banco.
-- Quiz: recebe as quatro respostas, calcula os acertos no servidor e registra a tentativa. Use Tentar novamente para outra tentativa.
-- Painel: consulta quantidades reais de usuários, favoritos, participantes, personagens e distribuição de acertos. Por padrão, os dados reais são consultados ao abrir a página. O link Ver dados de demonstração exibe quatro usuários, cinco favoritos e quatro tentativas fictícias definidos no JavaScript do painel.
-
-O navegador guarda a chave da sessão no sessionStorage. A API confere essa chave ao receber cada requisição protegida. A sessão dura até oito horas. Reiniciar a API encerra as sessões. O servidor usa essa sessão para identificar quem pode consultar ou gravar favoritos e resultados do quiz.
-
-Os nomes técnicos necessários de `fetch`, `then`, `require`, `module.exports` e a biblioteca Chart.js foram mantidos. Os arquivos de interface continuam sem `getElementById`, `querySelector`, `textContent`, manipulação de estilo pelo JavaScript ou `return`.
+Não existe autenticação de sessão no servidor nesta versão. Por isso ela não deve ser publicada nem usada com contas e dados reais. O servidor é iniciado apenas no endereço local.
 
 ## Rotas
 
-| Método | Caminho | Uso |
-|---|---|---|
-| POST | /usuarios/cadastrar | Cadastro |
-| POST | /usuarios/autenticar | Login |
-| GET | /usuarios/sessao | Consultar a sessão atual |
-| POST | /usuarios/sair | Encerrar sessão |
-| GET | /favoritos/listar | Consultar favoritos |
-| POST | /favoritos/cadastrar | Favoritar |
-| DELETE | /favoritos/remover/:idJogo | Desfavoritar |
-| POST | /quiz/registrar | Registrar respostas e acertos |
-| GET | /dashboard/resumo | KPIs |
-| GET | /dashboard/personagens | Escolhas de personagens |
-| GET | /dashboard/favoritos | Favoritos por jogo |
-| GET | /dashboard/quiz | Distribuição de acertos |
+| Método | Caminho |
+|---|---|
+| POST | /usuarios/cadastrar |
+| POST | /usuarios/autenticar |
+| GET | /favoritos/listar/:idUsuario |
+| POST | /favoritos/cadastrar |
+| DELETE | /favoritos/remover/:idUsuario/:idJogo |
+| POST | /quiz/registrar |
+| GET | /dashboard/resumo/:idUsuario |
+| GET | /dashboard/personagens/:idUsuario |
+| GET | /dashboard/favoritos/:idUsuario |
+| GET | /dashboard/quiz/:idUsuario |
 
-## Conferência no seu computador
-
-Cadastre uma conta, faça login, favorite um jogo e responda ao quiz. Abra o Painel e confira os registros no Workbench. Recarregue a Home para confirmar que os favoritos continuam no banco.
-
-Se houver falha de conexão, confira a VM ligada, o redirecionamento 3307, o usuário, a senha, o nome do banco e as permissões de acesso desse usuário. A porta 3333 atende o site; a porta 3307 atende o MySQL.
-
-Nenhuma tabela existente foi apagada. Esta entrega não executa o SQL automaticamente e não inclui usuários, favoritos ou tentativas fictícios.
+As consultas de cadastro e login são montadas no Model com strings SQL e interpolação direta de variáveis, seguindo o padrão original da Web Data Viz, antes de chamar `database.executar(instrucaoSql)`. O arquivo de conexão é idêntico ao original da Web Data Viz. Não foram acrescentadas dependências. A interpolação direta não protege contra injeção SQL e pode causar erros com caracteres especiais. Não utilize esta implementação com dados reais nem em um servidor público.
