@@ -33,7 +33,6 @@ FOREIGN KEY (fkUsuario) REFERENCES usuario(idUsuario),
 FOREIGN KEY (fkJogo) REFERENCES jogo(idJogo)
 );
 
-
 CREATE TABLE resultadoQuiz (
 idResultado INT PRIMARY KEY AUTO_INCREMENT,
 acertos INT NOT NULL,

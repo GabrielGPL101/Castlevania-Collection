@@ -1,5 +1,7 @@
+// Faz uma variavel que define a rota após receber a requisição
 var favoritoModel = require("../models/favoritoModel");
 
+// Recebe a requisição para listar os jogos favoritos, faz a verificação e envia para o models
 function listar(req, res) {
     var idUsuario = Number(req.params.idUsuario);
     if (!(idUsuario > 0) || idUsuario % 1 != 0) {
@@ -19,6 +21,7 @@ function listar(req, res) {
     }
 }
 
+// Recebe a requisição para cadastrar um novo favorito, faz a verificação e envia para o models
 function cadastrar(req, res) {
     var idUsuario = Number(req.body.usuarioServer);
     var idJogo = Number(req.body.jogoServer);
@@ -41,6 +44,7 @@ function cadastrar(req, res) {
     }
 }
 
+// Recebe a requisição para remover um jogo favoritado, faz a verificação e envia para o models
 function remover(req, res) {
     var idUsuario = Number(req.params.idUsuario);
     var idJogo = Number(req.params.idJogo);

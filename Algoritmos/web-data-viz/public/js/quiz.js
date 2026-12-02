@@ -37,6 +37,7 @@ function corrigirQuiz() {
     }
 }
 
+// Fetch Quiz
 function registrarQuiz(acertos, detalhesResultado) {
     quizSalvando = true;
     divMensagemQuiz.innerHTML = 'Registrando tentativa...';
@@ -74,7 +75,7 @@ function registrarQuiz(acertos, detalhesResultado) {
 function mostrarResultadoQuiz(acertos, detalhesResultado) {
     let erros = respostasQuiz.length - acertos;
     let porcentagemAcertos = acertos / respostasQuiz.length * 100;
-    
+
     divResultadoQuiz.innerHTML = '<div class="painel"><p class="destaque">SEU RESULTADO</p><h2>' + acertos + ' de 4 acertos</h2><p>Você acertou ' + porcentagemAcertos.toFixed(0) + '% do quiz e teve ' + erros + ' erro(s).</p>' + detalhesResultado + '</div>';
 }
 

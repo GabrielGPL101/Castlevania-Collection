@@ -10,6 +10,7 @@ function mostrarBotoesFavoritos() {
     }
 }
 
+// Fetch lista de favoritos
 function carregarFavoritos() {
     if (idUsuario > 0) {
         favoritoOcupado = true;
@@ -55,6 +56,7 @@ function atualizarEstrelas() {
     }
 }
 
+// Fetch alternar favoritos
 function alternarFavorito(indiceJogo) {
     if (idUsuario == 0) {
         mostrarMensagemFavoritos('Entre na sua conta para salvar seus favoritos. <a href="login.html">Ir para o login</a>');

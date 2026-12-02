@@ -1,28 +1,43 @@
+// Faz uma variavel que define a rota após receber a requisição
 var quizModel = require("../models/quizModel");
 
+/* Recebe a requisição faz a validação das respostas e
+envia para o models fazer o insert dos resultados no
+banco de dados
+*/
 function registrar(req, res) {
     var idUsuario = Number(req.body.usuarioServer);
-    var respostas = req.body.respostasServer;
-    var gabarito = ["B", "C", "A", "D"];
+    var respostasQuiz = req.body.respostasServer;
+    var gabaritoQuiz = ["B", "C", "A", "D"];
+    var perguntasRespondidas = 0;
     var acertos = 0;
     var respostasInvalidas = 0;
 
     if (!(idUsuario > 0) || idUsuario % 1 != 0) {
         res.status(400).send("Usuário inválido.");
-    } else if (respostas == undefined || respostas.length != 4) {
+    } else if (!Array.isArray(respostasQuiz) || respostasQuiz.length != gabaritoQuiz.length) {
         res.status(400).send("Responda às quatro perguntas.");
     } else {
-        for (var i = 0; i < respostas.length; i++) {
-            if (respostas[i] !== "A" && respostas[i] !== "B" && respostas[i] !== "C" && respostas[i] !== "D") {
+        for (var i = 0; i < respostasQuiz.length; i++) {
+            if (respostasQuiz[i] != "") {
+                perguntasRespondidas++;
+            }
+            if (respostasQuiz[i] !== "A" && respostasQuiz[i] !== "B" && respostasQuiz[i] !== "C" && respostasQuiz[i] !== "D") {
                 respostasInvalidas++;
             }
-            if (respostas[i] == gabarito[i]) {
-                acertos++;
-            }
         }
-        if (respostasInvalidas > 0) {
+
+        if (perguntasRespondidas < respostasQuiz.length) {
+            res.status(400).send("Responda às quatro perguntas.");
+        } else if (respostasInvalidas > 0) {
             res.status(400).send("Escolha uma alternativa de A a D em cada pergunta.");
         } else {
+            for (var i = 0; i < respostasQuiz.length; i++) {
+                if (respostasQuiz[i] == gabaritoQuiz[i]) {
+                    acertos++;
+                }
+            }
+
             quizModel.registrar(idUsuario, acertos)
                 .then(
                     function (resultado) {

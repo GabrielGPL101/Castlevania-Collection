@@ -1,5 +1,5 @@
 // Escolhe o tipo de configuração do banco de dados (Desenvolvimento ou produção)
-var ambiente_processo = 'desenvolvimento';
+var ambiente_processo = 'producao';
 
 // O tipo de arquivo muda dependendo do ambiente de processo escolhido
 var caminho_env = ambiente_processo === 'producao' ? '.env' : '.env.dev';

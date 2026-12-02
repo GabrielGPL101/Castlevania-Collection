@@ -1,5 +1,6 @@
 var database = require("../database/config");
 
+// Faz o select que busca as informações das KPIs
 function buscarResumo() {
     var instrucaoSql = `
         SELECT (SELECT COUNT(*) FROM usuario) AS totalUsuarios,
@@ -10,6 +11,7 @@ function buscarResumo() {
     return database.executar(instrucaoSql);
 }
 
+// Faz o select que busca a quantidade de que cada personagem foi escolhido
 function buscarPersonagens() {
     var instrucaoSql = `
         SELECT p.idPersonagem, p.nome, COUNT(u.idUsuario) AS quantidade
@@ -21,6 +23,7 @@ function buscarPersonagens() {
     return database.executar(instrucaoSql);
 }
 
+// Faz o select que busca o quantidade de vezes que o jogo foi favoritado
 function buscarFavoritos() {
     var instrucaoSql = `
         SELECT j.idJogo, j.nome, COUNT(f.fkUsuario) AS quantidade
@@ -32,6 +35,7 @@ function buscarFavoritos() {
     return database.executar(instrucaoSql);
 }
 
+// Faz o select que busca a quantidade de acertos de cada questão do quiz 
 function buscarQuiz() {
     var instrucaoSql = `
         SELECT acertos, COUNT(*) AS quantidade

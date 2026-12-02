@@ -1,5 +1,6 @@
 var database = require("../database/config")
 
+// Puxa os dados do banco de dados para fazer o Login do usuario
 function autenticar(email, senha) {
     var instrucaoSql = `
         SELECT idUsuario, nickname, fkPersonagem FROM usuario WHERE email = '${email}' AND senha = '${senha}';
@@ -7,10 +8,8 @@ function autenticar(email, senha) {
     return database.executar(instrucaoSql);
 }
 
-// Coloque os mesmos parâmetros aqui. Vá para a var instrucaoSql
+// Inseri as credenciais de cadastro no banco de dados
 function cadastrar(nome, email, senha, fkPersonagem) {
-    // Insira exatamente a query do banco aqui, lembrando da nomenclatura exata nos valores
-    // e na ordem de inserção dos dados.
     var instrucaoSql = `
         INSERT INTO usuario (nickname, email, senha, fkPersonagem) VALUES ('${nome}', '${email}', '${senha}', '${fkPersonagem}');
     `;

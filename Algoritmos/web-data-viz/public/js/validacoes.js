@@ -56,6 +56,7 @@ function validarLogin() {
     }
 }
 
+// Fetch cadastro
 function enviarCadastro(apelido, email, senha) {
     let personagensCadastro = ['Alucard', 'Nathan Graves', 'Juste Belmont', 'Soma Cruz'];
     let fkPersonagem = personagensCadastro.indexOf(personagemEscolhido) + 1;
@@ -83,6 +84,7 @@ function enviarCadastro(apelido, email, senha) {
     });
 }
 
+//Fetch Login
 function enviarLogin(email, senha) {
     divMensagem.innerHTML = 'Verificando acesso...';
 

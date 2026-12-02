@@ -73,6 +73,7 @@ let desenhoQuiz = new Chart(graficoQuiz, {
     }
 });
 
+// Fetch dashboard
 function consultarPainel(tipo) {
     fetch('/dashboard/' + tipo + '/' + sessionStorage.ID_USUARIO)
         .then(function (resposta) {
